@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Travel Pro Ultimate+</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Poppins}
+body{background:#eef2f7}
+header{background:#0a223d;color:#fff;padding:15px 30px;display:flex;justify-content:space-between}
+.hero{background:linear-gradient(120deg,#0a223d,#1a4b8c);padding:40px;text-align:center;color:#fff}
+.search-box{background:#fff;padding:20px;border-radius:15px;max-width:1000px;margin:auto}
+.inputs{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+input{padding:12px;width:220px;border-radius:8px;border:1px solid #ccc}
+button{padding:10px 20px;border:none;border-radius:20px;background:#007bff;color:#fff;cursor:pointer}
+.filters{display:flex;gap:10px;justify-content:center;margin:15px}
+.results{max-width:1000px;margin:20px auto}
+.card{background:#fff;padding:20px;border-radius:15px;margin:10px 0;display:flex;justify-content:space-between}
+.price{color:#007bff;font-weight:bold}
+.dashboard{position:fixed;top:0;left:0;width:100%;height:100%;background:#fff;display:none;overflow:auto;padding:20px}
+.stat{background:#0a223d;color:#fff;padding:15px;border-radius:10px;margin:10px}
+.whatsapp{position:fixed;bottom:20px;right:20px;background:#25D366;color:#fff;padding:15px;border-radius:50px}
+</style>
+</head>
+<body>
+
+<header>
+<h2>Travel Pro Ultimate+</h2>
+<button onclick="openDashboard()">Admin</button>
+</header>
+
+<section class="hero">
+<div class="search-box">
+<div class="inputs">
+<input id="from" placeholder="From">
+<input id="to" placeholder="To">
+<input type="date" id="date">
+</div>
+<button onclick="searchFlights()">Search</button>
+</div>
+</section>
+
+<div class="filters">
+<button onclick="filter('cheap')">Cheap</button>
+<button onclick="filter('nonstop')">Non Stop</button>
+</div>
+
+<div class="results" id="results"></div>
+
+<div class="whatsapp" onclick="window.open('https://wa.me/91XXXXXXXXXX')">Chat</div>
+
+<div class="dashboard" id="dashboard">
+<h2>Admin Dashboard</h2>
+<div class="stat">Total Searches: <span id="searchCount">0</span></div>
+<div class="stat">Total Clicks: <span id="clickCount">0</span></div>
+
+<h3>Add Flight</h3>
+<input id="afrom" placeholder="From">
+<input id="ato" placeholder="To">
+<input id="aprice" placeholder="Price">
+<button onclick="addFlight()">Add</button>
+
+<br><br>
+<button onclick="closeDashboard()">Close</button>
+</div>
+
+<script>
+let searchCount=0;
+let clickCount=0;
+
+let flights=[
+{from:"Delhi",to:"Dubai",price:12000,stop:false},
+{from:"Mumbai",to:"London",price:45000,stop:false},
+{from:"Delhi",to:"Bangalore",price:8000,stop:true}
+];
+
+let current=[];
+
+function searchFlights(){
+searchCount++;
+document.getElementById('searchCount').innerText=searchCount;
+
+let from=document.getElementById('from').value.toLowerCase();
+let to=document.getElementById('to').value.toLowerCase();
+current=flights.filter(f=>f.from.toLowerCase().includes(from)&&f.to.toLowerCase().includes(to));
+render(current);
+}
+
+function filter(type){
+let data=[...current];
+if(type==='cheap') data.sort((a,b)=>a.price-b.price);
+if(type==='nonstop') data=data.filter(f=>!f.stop);
+render(data);
+}
+
+function render(list){
+let res=document.getElementById('results');
+res.innerHTML="";
+list.forEach(f=>{
+let card=document.createElement('div');
+card.className='card';
+card.innerHTML=`
+<div>
+<h3>${f.from} → ${f.to}</h3>
+<p>${f.stop?'1 Stop':'Non Stop'}</p>
+</div>
+<div>
+<div class='price'>₹${f.price}</div>
+<button onclick="bookNow()">Book</button>
+<button onclick="payNow(${f.price})">Pay Advance</button>
+</div>`;
+res.appendChild(card);
+});
+}
+
+function bookNow(){
+clickCount++;
+document.getElementById('clickCount').innerText=clickCount;
+window.open('YOUR_AFFILIATE_LINK_HERE');
+}
+
+function payNow(amount){
+alert('Payment for ₹'+amount);
+}
+
+function openDashboard(){
+document.getElementById('dashboard').style.display='block';
+}
+
+function closeDashboard(){
+document.getElementById('dashboard').style.display='none';
+}
+
+function addFlight(){
+let f=document.getElementById('afrom').value;
+let t=document.getElementById('ato').value;
+let p=document.getElementById('aprice').value;
+flights.push({from:f,to:t,price:Number(p),stop:false});
+alert('Flight Added');
+}
+</script>
+
+</body>
+</html>
